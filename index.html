@@ -1,0 +1,2331 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+
+<title>Lost Land Echoes</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #101820;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+#game {
+    width: 100%;
+    max-width: 900px;
+    min-height: 100vh;
+    margin: auto;
+    padding: 15px;
+    background: #18242d;
+}
+
+h1 {
+    text-align: center;
+    color: #ffd166;
+}
+
+h2 {
+    text-align: center;
+}
+
+.screen {
+    display: none;
+}
+
+.active {
+    display: block;
+}
+
+.menu {
+    text-align: center;
+    margin-top: 100px;
+}
+
+button {
+    border: none;
+    border-radius: 8px;
+    padding: 13px 22px;
+    margin: 5px;
+    background: #2a9d8f;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #21867a;
+}
+
+button:active {
+    transform: scale(0.94);
+}
+
+input,
+select {
+    width: 90%;
+    max-width: 400px;
+    padding: 13px;
+    margin: 8px;
+    border: none;
+    border-radius: 7px;
+    font-size: 16px;
+}
+
+.panel {
+    background: #22333d;
+    padding: 15px;
+    border-radius: 12px;
+    margin: 15px 0;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.stat {
+    background: #304650;
+    padding: 12px;
+    border-radius: 8px;
+    text-align: center;
+}
+
+#world {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 3px;
+    max-width: 500px;
+    margin: 20px auto;
+}
+
+.tile {
+    aspect-ratio: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 4px;
+    font-size: 25px;
+}
+
+.grass {
+    background: #4caf50;
+}
+
+.tree {
+    background: #27752d;
+}
+
+.water {
+    background: #247ba0;
+}
+
+.rock {
+    background: #777;
+}
+
+.town {
+    background: #9c6644;
+}
+
+.treasure {
+    background: #d4a017;
+}
+
+.player {
+    background: #e63946 !important;
+    box-shadow: 0 0 15px red;
+}
+
+#message {
+    text-align: center;
+    color: #ffd166;
+    min-height: 30px;
+}
+
+.xp-container {
+    background: #111;
+    border-radius: 10px;
+    overflow: hidden;
+    height: 18px;
+    margin-top: 10px;
+}
+
+#xpBar {
+    height: 100%;
+    width: 0%;
+    background: #f1c40f;
+}
+
+.controls {
+    text-align: center;
+}
+
+.move {
+    width: 70px;
+    height: 55px;
+    font-size: 24px;
+    padding: 0;
+}
+
+.keyboard {
+    text-align: center;
+    line-height: 1.8;
+}
+
+.battle-box {
+    text-align: center;
+}
+
+.enemy-name {
+    font-size: 28px;
+    color: #ff6b6b;
+}
+
+.enemy-hp {
+    font-size: 20px;
+}
+
+.battle-log {
+    background: #111;
+    padding: 15px;
+    border-radius: 10px;
+    min-height: 70px;
+    margin: 15px 0;
+}
+
+.attack-button {
+    background: #e63946;
+    font-size: 20px;
+}
+
+.attack-button:hover {
+    background: #c62828;
+}
+
+.win-screen {
+    text-align: center;
+    margin-top: 80px;
+}
+
+.win-title {
+    font-size: 45px;
+    color: #ffd166;
+}
+
+.win-text {
+    font-size: 20px;
+    line-height: 1.7;
+}
+
+.next-button {
+    background: #f1c40f;
+    color: #111;
+    font-size: 20px;
+    padding: 15px 30px;
+}
+
+.boss {
+    color: #ff3030;
+    font-size: 30px;
+}
+
+.difficulty {
+    text-align: center;
+    color: #ff9f1c;
+    font-weight: bold;
+}
+
+@media (max-width: 600px) {
+
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .tile {
+        font-size: 19px;
+    }
+
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<div id="game">
+
+
+<h1>
+    ⚔️ Lost Land Echoes
+</h1>
+
+
+<!-- =================================
+     MENU
+================================= -->
+
+<div id="menu"
+     class="screen active">
+
+    <div class="menu">
+
+        <h2>
+            🌍 Lost Land Echoes
+        </h2>
+
+        <p>
+            Infinite Adventure
+        </p>
+
+        <button onclick="showCharacter()">
+            🎮 New Game
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- =================================
+     CHARACTER
+================================= -->
+
+<div id="character"
+     class="screen">
+
+    <div class="panel">
+
+        <h2>
+            ⚔️ Character Creation
+        </h2>
+
+        <div style="text-align:center">
+
+            <input
+                id="name"
+                type="text"
+                placeholder="Enter your name"
+            >
+
+            <br>
+
+            <select id="gender">
+
+                <option>
+                    Male
+                </option>
+
+                <option>
+                    Female
+                </option>
+
+            </select>
+
+            <br>
+
+            <button onclick="startGame()">
+                Start Game
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =================================
+     GAME
+================================= -->
+
+<div id="gameScreen"
+     class="screen">
+
+
+<div class="panel">
+
+    <h2 id="playerTitle">
+        Warrior
+    </h2>
+
+
+    <div style="text-align:center">
+
+        🌍 WORLD LEVEL:
+
+        <b id="worldLevel">
+            1
+        </b>
+
+        <br><br>
+
+        💰 TREASURE:
+
+        <b id="treasureStatus">
+            ❌ Not Collected
+        </b>
+
+    </div>
+
+
+    <p class="difficulty"
+       id="difficultyText">
+
+        Difficulty: Easy
+
+    </p>
+
+
+    <div class="stats">
+
+        <div class="stat">
+
+            ❤️ HP
+
+            <br>
+
+            <span id="hp">
+                100/100
+            </span>
+
+        </div>
+
+
+        <div class="stat">
+
+            ⚔️ Attack
+
+            <br>
+
+            <span id="attack">
+                10
+            </span>
+
+        </div>
+
+
+        <div class="stat">
+
+            🛡️ Defense
+
+            <br>
+
+            <span id="defense">
+                5
+            </span>
+
+        </div>
+
+
+        <div class="stat">
+
+            ⭐ Player Level
+
+            <br>
+
+            <span id="level">
+                1
+            </span>
+
+        </div>
+
+
+        <div class="stat">
+
+            ✨ XP
+
+            <br>
+
+            <span id="xp">
+                0/100
+            </span>
+
+        </div>
+
+
+        <div class="stat">
+
+            🪙 Gold
+
+            <br>
+
+            <span id="gold">
+                50
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <div class="xp-container">
+
+        <div id="xpBar"></div>
+
+    </div>
+
+</div>
+
+
+<!-- =================================
+     MAP
+================================= -->
+
+<div class="panel">
+
+    <h2>
+        🌍 World Map
+    </h2>
+
+
+    <div id="world"></div>
+
+
+    <p id="message">
+        Find the 💰 treasure.
+    </p>
+
+</div>
+
+
+<!-- =================================
+     MOVEMENT
+================================= -->
+
+<div class="panel">
+
+    <h2>
+        🎮 Movement
+    </h2>
+
+
+    <div class="controls">
+
+
+        <div>
+
+            <button class="move"
+                    onclick="up()">
+
+                ⬆️
+
+            </button>
+
+        </div>
+
+
+        <div>
+
+            <button class="move"
+                    onclick="left()">
+
+                ⬅️
+
+            </button>
+
+
+            <button class="move"
+                    onclick="right()">
+
+                ➡️
+
+            </button>
+
+        </div>
+
+
+        <div>
+
+            <button class="move"
+                    onclick="down()">
+
+                ⬇️
+
+            </button>
+
+        </div>
+
+
+    </div>
+
+</div>
+
+
+<!-- =================================
+     KEYBOARD
+================================= -->
+
+<div class="panel">
+
+    <div class="keyboard">
+
+        <b>
+            ⌨️ Keyboard
+        </b>
+
+        <br>
+
+        W / ↑ = Up
+
+        <br>
+
+        S / ↓ = Down
+
+        <br>
+
+        A / ← = Left
+
+        <br>
+
+        D / → = Right
+
+        <br>
+
+        E = Explore
+
+        <br>
+
+        B = Battle
+
+    </div>
+
+</div>
+
+
+<!-- =================================
+     ACTIONS
+================================= -->
+
+<div class="panel">
+
+    <div style="text-align:center">
+
+        <button onclick="explore()">
+            🔎 Explore
+        </button>
+
+
+        <button onclick="startBattle()">
+            ⚔️ Find Enemy
+        </button>
+
+    </div>
+
+</div>
+
+
+</div>
+
+
+<!-- =================================
+     BATTLE
+================================= -->
+
+<div id="battleScreen"
+     class="screen">
+
+
+<div class="panel battle-box">
+
+
+    <h2>
+        ⚔️ BATTLE
+    </h2>
+
+
+    <div id="bossText"
+         class="boss">
+
+    </div>
+
+
+    <div class="enemy-name">
+
+        👹
+
+        <span id="enemyName">
+            Enemy
+        </span>
+
+    </div>
+
+
+    <br>
+
+
+    <div class="enemy-hp">
+
+        ❤️ Enemy HP:
+
+        <span id="enemyHP">
+            100
+        </span>
+
+    </div>
+
+
+    <hr>
+
+
+    <div>
+
+        🧙
+
+        <b id="battlePlayerName">
+            Player
+        </b>
+
+        <br>
+
+        ❤️ HP:
+
+        <span id="battlePlayerHP">
+            100
+        </span>
+
+    </div>
+
+
+    <div id="battleLog"
+         class="battle-log">
+
+        Battle Started!
+
+    </div>
+
+
+    <button class="attack-button"
+            onclick="playerAttack()">
+
+        ⚔️ ATTACK
+
+    </button>
+
+
+    <br>
+
+
+    <button onclick="runFromBattle()">
+
+        🏃 Run
+
+    </button>
+
+
+</div>
+
+</div>
+
+
+<!-- =================================
+     LEVEL WIN
+================================= -->
+
+<div id="winScreen"
+     class="screen win-screen">
+
+
+    <div class="win-title">
+
+        🏆 LEVEL COMPLETE!
+
+    </div>
+
+
+    <div class="win-text">
+
+        <p>
+            🎉 You collected the Gold!
+        </p>
+
+
+        <p>
+            🏠 You returned safely Home!
+        </p>
+
+
+        <p>
+
+            Completed Level:
+
+            <b id="completedLevel">
+                1
+            </b>
+
+        </p>
+
+
+        <p>
+            💰 Level Reward:
+            <b id="levelReward">
+                100
+            </b>
+            Gold
+        </p>
+
+    </div>
+
+
+    <button class="next-button"
+            onclick="nextLevel()">
+
+        ➡️ NEXT LEVEL
+
+    </button>
+
+
+</div>
+
+
+<!-- =================================
+     SCRIPT
+================================= -->
+
+<script>
+
+
+/* =================================
+   PLAYER
+================================= */
+
+let player = {
+
+    name: "",
+
+    x: 0,
+
+    y: 0,
+
+    level: 1,
+
+    xp: 0,
+
+    xpNeeded: 100,
+
+    hp: 100,
+
+    maxHp: 100,
+
+    attack: 10,
+
+    defense: 5,
+
+    gold: 50
+
+};
+
+
+/* =================================
+   WORLD LEVEL
+================================= */
+
+let currentLevel = 1;
+
+
+/* =================================
+   TREASURE
+================================= */
+
+let treasureCollected = false;
+
+
+/* =================================
+   ENEMY
+================================= */
+
+let currentEnemy = null;
+
+
+/* =================================
+   MAP
+================================= */
+
+const baseMap = [
+
+    [
+        "town",
+        "grass",
+        "grass",
+        "tree",
+        "grass",
+        "grass",
+        "grass"
+    ],
+
+    [
+        "grass",
+        "rock",
+        "grass",
+        "grass",
+        "grass",
+        "tree",
+        "grass"
+    ],
+
+    [
+        "grass",
+        "grass",
+        "grass",
+        "water",
+        "grass",
+        "grass",
+        "grass"
+    ],
+
+    [
+        "grass",
+        "tree",
+        "grass",
+        "grass",
+        "treasure",
+        "grass",
+        "grass"
+    ],
+
+    [
+        "grass",
+        "grass",
+        "rock",
+        "grass",
+        "grass",
+        "tree",
+        "grass"
+    ],
+
+    [
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass"
+    ],
+
+    [
+        "grass",
+        "tree",
+        "grass",
+        "grass",
+        "rock",
+        "grass",
+        "grass"
+    ]
+
+];
+
+
+let map = createMap();
+
+
+/* =================================
+   SCREEN
+================================= */
+
+function showScreen(id) {
+
+    document
+        .querySelectorAll(".screen")
+        .forEach(
+            screen => {
+
+                screen.classList.remove(
+                    "active"
+                );
+
+            }
+        );
+
+
+    document
+        .getElementById(id)
+        .classList.add("active");
+
+}
+
+
+/* =================================
+   CHARACTER
+================================= */
+
+function showCharacter() {
+
+    showScreen("character");
+
+}
+
+
+/* =================================
+   START
+================================= */
+
+function startGame() {
+
+    let name =
+        document
+        .getElementById("name")
+        .value
+        .trim();
+
+
+    if (name === "") {
+
+        alert(
+            "Please enter your name."
+        );
+
+        return;
+
+    }
+
+
+    player.name = name;
+
+    player.x = 0;
+
+    player.y = 0;
+
+    player.level = 1;
+
+    player.xp = 0;
+
+    player.xpNeeded = 100;
+
+    player.hp = 100;
+
+    player.maxHp = 100;
+
+    player.attack = 10;
+
+    player.defense = 5;
+
+    player.gold = 50;
+
+
+    currentLevel = 1;
+
+    treasureCollected = false;
+
+    currentEnemy = null;
+
+    map = createMap();
+
+
+    document
+        .getElementById("playerTitle")
+        .innerText =
+        "⚔️ " +
+        player.name;
+
+
+    showScreen("gameScreen");
+
+
+    drawMap();
+
+    updateStats();
+
+
+    message(
+        "🏠 Level 1 started. Find the 💰 Gold!"
+    );
+
+}
+
+
+/* =================================
+   CREATE MAP
+================================= */
+
+function createMap() {
+
+    return baseMap.map(
+        row => [...row]
+    );
+
+}
+
+
+/* =================================
+   DRAW MAP
+================================= */
+
+function drawMap() {
+
+    let world =
+        document
+        .getElementById("world");
+
+
+    world.innerHTML = "";
+
+
+    for (
+        let y = 0;
+        y < map.length;
+        y++
+    ) {
+
+        for (
+            let x = 0;
+            x < map[y].length;
+            x++
+        ) {
+
+            let tile =
+                document.createElement(
+                    "div"
+                );
+
+
+            let type =
+                map[y][x];
+
+
+            tile.className =
+                "tile " +
+                type;
+
+
+            if (
+                player.x === x &&
+                player.y === y
+            ) {
+
+                tile.classList.add(
+                    "player"
+                );
+
+                tile.innerText =
+                    "🧙";
+
+            }
+
+            else {
+
+                if (
+                    type === "grass"
+                )
+                    tile.innerText =
+                        "🌿";
+
+
+                if (
+                    type === "tree"
+                )
+                    tile.innerText =
+                        "🌲";
+
+
+                if (
+                    type === "water"
+                )
+                    tile.innerText =
+                        "💧";
+
+
+                if (
+                    type === "rock"
+                )
+                    tile.innerText =
+                        "🪨";
+
+
+                if (
+                    type === "town"
+                )
+                    tile.innerText =
+                        "🏠";
+
+
+                if (
+                    type === "treasure"
+                )
+                    tile.innerText =
+                        "💰";
+
+            }
+
+
+            world.appendChild(tile);
+
+        }
+
+    }
+
+}
+
+
+/* =================================
+   MOVEMENT
+================================= */
+
+function up() {
+
+    move(0, -1);
+
+}
+
+
+function down() {
+
+    move(0, 1);
+
+}
+
+
+function left() {
+
+    move(-1, 0);
+
+}
+
+
+function right() {
+
+    move(1, 0);
+
+}
+
+
+function move(dx, dy) {
+
+    let newX =
+        player.x + dx;
+
+    let newY =
+        player.y + dy;
+
+
+    if (
+        newX < 0 ||
+        newX >= map[0].length ||
+        newY < 0 ||
+        newY >= map.length
+    ) {
+
+        message(
+            "🚫 You cannot go there."
+        );
+
+        return;
+
+    }
+
+
+    let destination =
+        map[newY][newX];
+
+
+    if (
+        destination === "water"
+    ) {
+
+        message(
+            "💧 Water blocks the path."
+        );
+
+        return;
+
+    }
+
+
+    if (
+        destination === "rock"
+    ) {
+
+        message(
+            "🪨 Rock blocks the path."
+        );
+
+        return;
+
+    }
+
+
+    player.x = newX;
+
+    player.y = newY;
+
+
+    /* =============================
+       TREASURE
+    ============================= */
+
+    if (
+        destination === "treasure"
+    ) {
+
+        let treasureReward =
+            100 +
+            currentLevel * 25;
+
+
+        player.gold +=
+            treasureReward;
+
+
+        addXP(
+            50 +
+            currentLevel * 5
+        );
+
+
+        treasureCollected = true;
+
+
+        map[newY][newX] =
+            "grass";
+
+
+        message(
+            "💰 GOLD FOUND! +" +
+            treasureReward +
+            " Gold! Return to 🏠 Home!"
+        );
+
+    }
+
+
+    /* =============================
+       HOME
+    ============================= */
+
+    else if (
+        destination === "town"
+    ) {
+
+        if (
+            treasureCollected
+        ) {
+
+            drawMap();
+
+            updateStats();
+
+
+            message(
+                "🏠 Home reached! Level Complete!"
+            );
+
+
+            setTimeout(
+                function() {
+
+                    levelComplete();
+
+                },
+                700
+            );
+
+
+            return;
+
+        }
+
+        else {
+
+            message(
+                "🏠 This is Home. Find the 💰 Gold first!"
+            );
+
+        }
+
+    }
+
+
+    else {
+
+        if (
+            treasureCollected
+        ) {
+
+            message(
+                "💰 Gold collected! Return to 🏠 Home!"
+            );
+
+        }
+
+        else {
+
+            message(
+                "🌿 Find the 💰 Gold!"
+            );
+
+        }
+
+    }
+
+
+    drawMap();
+
+    updateStats();
+
+}
+
+
+/* =================================
+   KEYBOARD
+================================= */
+
+document.addEventListener(
+    "keydown",
+    function(event) {
+
+        let key =
+            event.key.toLowerCase();
+
+
+        if (
+            key === "arrowup" ||
+            key === "arrowdown" ||
+            key === "arrowleft" ||
+            key === "arrowright"
+        ) {
+
+            event.preventDefault();
+
+        }
+
+
+        if (
+            key === "w" ||
+            key === "arrowup"
+        ) {
+
+            up();
+
+        }
+
+        else if (
+            key === "s" ||
+            key === "arrowdown"
+        ) {
+
+            down();
+
+        }
+
+        else if (
+            key === "a" ||
+            key === "arrowleft"
+        ) {
+
+            left();
+
+        }
+
+        else if (
+            key === "d" ||
+            key === "arrowright"
+        ) {
+
+            right();
+
+        }
+
+        else if (
+            key === "e"
+        ) {
+
+            explore();
+
+        }
+
+        else if (
+            key === "b"
+        ) {
+
+            startBattle();
+
+        }
+
+    }
+);
+
+
+/* =================================
+   ENEMIES
+================================= */
+
+const enemies = [
+
+    {
+        name: "Wolf",
+        emoji: "🐺",
+        hp: 35,
+        attack: 8,
+        xp: 30
+    },
+
+    {
+        name: "Goblin",
+        emoji: "👹",
+        hp: 50,
+        attack: 10,
+        xp: 45
+    },
+
+    {
+        name: "Skeleton",
+        emoji: "💀",
+        hp: 70,
+        attack: 13,
+        xp: 60
+    },
+
+    {
+        name: "Orc",
+        emoji: "👺",
+        hp: 90,
+        attack: 16,
+        xp: 80
+    },
+
+    {
+        name: "Troll",
+        emoji: "👹",
+        hp: 130,
+        attack: 20,
+        xp: 110
+    },
+
+    {
+        name: "Dark Knight",
+        emoji: "🖤",
+        hp: 180,
+        attack: 25,
+        xp: 150
+    },
+
+    {
+        name: "Demon",
+        emoji: "😈",
+        hp: 240,
+        attack: 32,
+        xp: 200
+    },
+
+    {
+        name: "Dragon",
+        emoji: "🐉",
+        hp: 350,
+        attack: 40,
+        xp: 300
+    }
+
+];
+
+
+/* =================================
+   START BATTLE
+================================= */
+
+function startBattle() {
+
+    let index =
+        Math.floor(
+            Math.random() *
+            enemies.length
+        );
+
+
+    let base =
+        enemies[index];
+
+
+    /*
+       Difficulty increases
+       every level.
+    */
+
+
+    let multiplier =
+        1 +
+        (
+            currentLevel - 1
+        ) * 0.25;
+
+
+    /*
+       Every 5th level = Boss
+    */
+
+
+    let isBoss =
+        currentLevel % 5 === 0;
+
+
+    if (
+        isBoss
+    ) {
+
+        multiplier *= 2;
+
+    }
+
+
+    currentEnemy = {
+
+        name:
+            base.name,
+
+        emoji:
+            base.emoji,
+
+        hp:
+            Math.floor(
+                base.hp *
+                multiplier
+            ),
+
+        maxHp:
+            Math.floor(
+                base.hp *
+                multiplier
+            ),
+
+        attack:
+            Math.floor(
+                base.attack *
+                multiplier
+            ),
+
+        xp:
+            Math.floor(
+                base.xp *
+                multiplier
+            ),
+
+        isBoss:
+            isBoss
+
+    };
+
+
+    document
+        .getElementById("enemyName")
+        .innerText =
+        currentEnemy.emoji +
+        " " +
+        currentEnemy.name;
+
+
+    document
+        .getElementById("battlePlayerName")
+        .innerText =
+        player.name;
+
+
+    if (
+        currentEnemy.isBoss
+    ) {
+
+        document
+            .getElementById("bossText")
+            .innerText =
+            "👑 BOSS LEVEL " +
+            currentLevel +
+            " 👑";
+
+    }
+
+    else {
+
+        document
+            .getElementById("bossText")
+            .innerText =
+            "";
+
+    }
+
+
+    updateBattleScreen();
+
+
+    document
+        .getElementById("battleLog")
+        .innerText =
+        currentEnemy.isBoss
+            ? "🔥 A powerful BOSS has appeared!"
+            : "⚔️ Enemy appeared!";
+
+
+    showScreen(
+        "battleScreen"
+    );
+
+}
+
+
+/* =================================
+   PLAYER ATTACK
+================================= */
+
+function playerAttack() {
+
+    if (
+        currentEnemy === null
+    ) {
+
+        return;
+
+    }
+
+
+    let damage =
+        Math.max(
+            1,
+            player.attack +
+            Math.floor(
+                Math.random() * 8
+            )
+        );
+
+
+    currentEnemy.hp -=
+        damage;
+
+
+    if (
+        currentEnemy.hp <= 0
+    ) {
+
+        enemyDefeated();
+
+        return;
+
+    }
+
+
+    let enemyDamage =
+        Math.max(
+            1,
+            currentEnemy.attack -
+            player.defense
+        );
+
+
+    /*
+       Higher levels have
+       small critical damage chance.
+    */
+
+
+    if (
+        Math.random() < 0.15
+    ) {
+
+        enemyDamage *= 2;
+
+    }
+
+
+    player.hp -=
+        enemyDamage;
+
+
+    updateBattleScreen();
+
+    updateStats();
+
+
+    if (
+        player.hp <= 0
+    ) {
+
+        player.hp =
+            player.maxHp;
+
+
+        player.gold =
+            Math.max(
+                0,
+                player.gold -
+                (
+                    20 +
+                    currentLevel * 5
+                )
+            );
+
+
+        currentEnemy = null;
+
+
+        showScreen(
+            "gameOverScreen"
+        );
+
+
+        return;
+
+    }
+
+
+    document
+        .getElementById("battleLog")
+        .innerText =
+        "⚔️ You dealt " +
+        damage +
+        " damage. Enemy dealt " +
+        enemyDamage +
+        " damage.";
+
+}
+
+
+/* =================================
+   ENEMY DEFEATED
+================================= */
+
+function enemyDefeated() {
+
+    let goldReward =
+        20 +
+        currentLevel * 10;
+
+
+    if (
+        currentEnemy.isBoss
+    ) {
+
+        goldReward *= 3;
+
+    }
+
+
+    player.gold +=
+        goldReward;
+
+
+    addXP(
+        currentEnemy.xp
+    );
+
+
+    document
+        .getElementById("battleLog")
+        .innerText =
+        "🏆 " +
+        currentEnemy.name +
+        " defeated! +" +
+        goldReward +
+        " Gold!";
+
+
+    setTimeout(
+        function() {
+
+            currentEnemy = null;
+
+
+            showScreen(
+                "gameScreen"
+            );
+
+
+            if (
+                treasureCollected
+            ) {
+
+                message(
+                    "⚔️ Enemy defeated! Return to 🏠 Home."
+                );
+
+            }
+
+            else {
+
+                message(
+                    "⚔️ Enemy defeated! Find the 💰 Gold."
+                );
+
+            }
+
+
+            updateStats();
+
+        },
+        800
+    );
+
+}
+
+
+/* =================================
+   RUN
+================================= */
+
+function runFromBattle() {
+
+    currentEnemy = null;
+
+
+    showScreen(
+        "gameScreen"
+    );
+
+
+    if (
+        treasureCollected
+    ) {
+
+        message(
+            "🏃 You escaped! Return Home."
+        );
+
+    }
+
+    else {
+
+        message(
+            "🏃 You escaped! Find the Gold."
+        );
+
+    }
+
+}
+
+
+/* =================================
+   EXPLORE
+================================= */
+
+function explore() {
+
+    let xp =
+        10 +
+        currentLevel * 3;
+
+
+    player.gold +=
+        currentLevel;
+
+
+    addXP(xp);
+
+
+    message(
+        "🔎 Exploration complete! +" +
+        xp +
+        " XP and +" +
+        currentLevel +
+        " Gold."
+    );
+
+
+    updateStats();
+
+}
+
+
+/* =================================
+   XP
+================================= */
+
+function addXP(amount) {
+
+    player.xp += amount;
+
+
+    while (
+        player.xp >=
+        player.xpNeeded
+    ) {
+
+        player.xp -=
+            player.xpNeeded;
+
+
+        player.level++;
+
+
+        player.maxHp +=
+            20 +
+            currentLevel * 2;
+
+
+        player.hp =
+            player.maxHp;
+
+
+        player.attack +=
+            5 +
+            Math.floor(
+                currentLevel / 3
+            );
+
+
+        player.defense +=
+            2 +
+            Math.floor(
+                currentLevel / 5
+            );
+
+
+        player.xpNeeded =
+            Math.floor(
+                player.xpNeeded *
+                1.35
+            );
+
+    }
+
+
+    updateStats();
+
+}
+
+
+/* =================================
+   LEVEL COMPLETE
+================================= */
+
+function levelComplete() {
+
+    currentEnemy = null;
+
+
+    document
+        .getElementById("completedLevel")
+        .innerText =
+        currentLevel;
+
+
+    let reward =
+        100 +
+        currentLevel * 25;
+
+
+    player.gold +=
+        reward;
+
+
+    player.hp =
+        player.maxHp;
+
+
+    document
+        .getElementById("levelReward")
+        .innerText =
+        reward;
+
+
+    updateStats();
+
+
+    /*
+       INFINITE LEVELS
+       No maximum level.
+    */
+
+
+    showScreen(
+        "winScreen"
+    );
+
+}
+
+
+/* =================================
+   NEXT LEVEL
+================================= */
+
+function nextLevel() {
+
+    currentLevel++;
+
+
+    treasureCollected =
+        false;
+
+
+    player.x = 0;
+
+    player.y = 0;
+
+
+    player.hp =
+        player.maxHp;
+
+
+    map =
+        createMap();
+
+
+    drawMap();
+
+    updateStats();
+
+
+    showScreen(
+        "gameScreen"
+    );
+
+
+    let difficulty;
+
+
+    if (
+        currentLevel < 5
+    ) {
+
+        difficulty =
+            "Easy";
+
+    }
+
+    else if (
+        currentLevel < 10
+    ) {
+
+        difficulty =
+            "Medium";
+
+    }
+
+    else if (
+        currentLevel < 20
+    ) {
+
+        difficulty =
+            "Hard";
+
+    }
+
+    else if (
+        currentLevel < 50
+    ) {
+
+        difficulty =
+            "Very Hard";
+
+    }
+
+    else {
+
+        difficulty =
+            "EXTREME 🔥";
+
+    }
+
+
+    message(
+        "🌟 Level " +
+        currentLevel +
+        " started! Difficulty: " +
+        difficulty +
+        ". Find the 💰 Gold and return Home!"
+    );
+
+}
+
+
+/* =================================
+   UPDATE STATS
+================================= */
+
+function updateStats() {
+
+    document
+        .getElementById("hp")
+        .innerText =
+        player.hp +
+        "/" +
+        player.maxHp;
+
+
+    document
+        .getElementById("attack")
+        .innerText =
+        player.attack;
+
+
+    document
+        .getElementById("defense")
+        .innerText =
+        player.defense;
+
+
+    document
+        .getElementById("level")
+        .innerText =
+        player.level;
+
+
+    document
+        .getElementById("xp")
+        .innerText =
+        player.xp +
+        "/" +
+        player.xpNeeded;
+
+
+    document
+        .getElementById("gold")
+        .innerText =
+        player.gold;
+
+
+    document
+        .getElementById("worldLevel")
+        .innerText =
+        currentLevel;
+
+
+    document
+        .getElementById("treasureStatus")
+        .innerText =
+        treasureCollected
+            ? "✅ Collected"
+            : "❌ Not Collected";
+
+
+    let percent =
+        (
+            player.xp /
+            player.xpNeeded
+        ) * 100;
+
+
+    document
+        .getElementById("xpBar")
+        .style.width =
+        percent +
+        "%";
+
+
+    let difficulty;
+
+
+    if (
+        currentLevel < 5
+    ) {
+
+        difficulty =
+            "Difficulty: Easy";
+
+    }
+
+    else if (
+        currentLevel < 10
+    ) {
+
+        difficulty =
+            "Difficulty: Medium";
+
+    }
+
+    else if (
+        currentLevel < 20
+    ) {
+
+        difficulty =
+            "Difficulty: Hard";
+
+    }
+
+    else if (
+        currentLevel < 50
+    ) {
+
+        difficulty =
+            "Difficulty: Very Hard";
+
+    }
+
+    else {
+
+        difficulty =
+            "Difficulty: EXTREME 🔥";
+
+    }
+
+
+    if (
+        currentLevel % 5 === 0
+    ) {
+
+        difficulty +=
+            " 👑 BOSS LEVEL";
+
+    }
+
+
+    document
+        .getElementById("difficultyText")
+        .innerText =
+        difficulty;
+
+}
+
+
+/* =================================
+   BATTLE UPDATE
+================================= */
+
+function updateBattleScreen() {
+
+    if (
+        currentEnemy === null
+    ) {
+
+        return;
+
+    }
+
+
+    document
+        .getElementById("enemyHP")
+        .innerText =
+        Math.max(
+            0,
+            currentEnemy.hp
+        );
+
+
+    document
+        .getElementById("battlePlayerHP")
+        .innerText =
+        player.hp;
+
+}
+
+
+/* =================================
+   MESSAGE
+================================= */
+
+function message(text) {
+
+    document
+        .getElementById("message")
+        .innerText =
+        text;
+
+}
+
+</script>
+
+</div>
+
+</body>
+
+</html>
